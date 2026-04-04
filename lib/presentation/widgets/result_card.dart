@@ -1,43 +1,37 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:unitconversion/core/app_colors.dart';
 import 'package:unitconversion/core/app_strings.dart';
-import 'package:unitconversion/data/models/unit_category_model.dart';
-import 'package:unitconversion/domain/entities/unit_category.dart';
+import 'package:unitconversion/presentation/providers/converter_provider.dart';
+import 'package:provider/provider.dart';
+class ResultCard extends StatelessWidget {
+  const ResultCard({super.key});
 
-class converterProvider extends ChangeNotifier {
-  List<unitCategoty> _cetegory = UnitCategoryModel.categories;
-  int _selectedIndex = 0;
-  String _inputText = '';
-  String _fromUnit = '';
-  String _toUnit = '';
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<ConverterProvider>();
+    return Container(
+      padding: .all(16),
+      height: 190,
+      width: 400,
+      decoration: BoxDecoration(
+        color: AppColors.seedColor.withAlpha(110),
+        borderRadius: BorderRadius.circular(15),
+        
 
-  List<unitCategoty> get categories => _cetegory;
-  int get selectedIndex => _selectedIndex;
-  String get inputText => _inputText;
-  String get fromUnit => _fromUnit;
-  String get toUnit => _toUnit;
-  List<String> get _currentUnit => _cetegory[_selectedIndex].units;
-  List<String> get currentUnit => _currentUnit;
-  converterProvider() {
-    _fromUnit = _currentUnit[0];
-    _toUnit = _currentUnit[1];
-  }
-  String get result {
-    final double? inputValue = double.tryParse(_inputText);
-    if (inputValue == null) return AppStrings.resultHint;
-    final double converted = UnitCategoryModel.convert(
-      value: inputValue,
-      fromUnit: fromUnit,
-      toUnit: toUnit,
-      categoryName: _cetegory[_selectedIndex].name,
+      ),
+      child: Column(
+        mainAxisAlignment: .center,
+        crossAxisAlignment: .center,
+        children: [
+          Text(AppStrings.resultLabel,style: TextStyle(fontWeight: .bold)),
+          const SizedBox(height: 20,),
+          Text(provider.result,style: TextTheme.of(context).displaySmall?.copyWith(
+            color: Colors.black.withAlpha(120),fontSize: 35,fontWeight: .bold
+          ),),
+          const SizedBox(height: 20,),
+          Text('${provider.fromUnit}->${provider.toUnit},',style: TextStyle(fontWeight: .bold),)
+        ],
+      ),
     );
-    return _format(converted);
-  }
-
-  String _format(double value) {
-    String str = value.toStringAsFixed(6);
-    str = str.replaceAll(RegExp(r'0+$'), '');
-    str = str.replaceAll(RegExp(r'\.$'), '');
-    return str;
   }
 }
-  //1:33 second after again
